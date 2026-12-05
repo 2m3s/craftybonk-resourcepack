@@ -69,23 +69,24 @@ def draw_sword(shape: int, tier: int) -> Image.Image:
         draw.line([(17, 26), (27, 9)], fill=dark, width=1)
         draw.line([(11, 24), (19, 16)], fill=GOLD, width=3)
     elif shape == 1:
-        # Cleaver: a broad slab with a clipped tip and a heavy guard.
-        draw.polygon([(15, 24), (25, 9), (29, 7), (30, 12), (20, 27)], fill=bright)
-        draw.polygon([(16, 24), (26, 10), (28, 10), (19, 26)], fill=light)
-        draw.line([(15, 25), (30, 8)], fill=dark, width=1)
-        draw.line([(20, 20), (30, 12)], fill=dark, width=1)
-        draw.line([(10, 25), (18, 17)], fill=GOLD, width=4)
+        # Cleaver: a wide slab blade with a square tip and a heavy guard.
+        draw.polygon([(10, 25), (19, 10), (28, 3), (31, 5), (30, 11), (21, 24), (14, 29)], fill=bright)
+        draw.polygon([(12, 25), (20, 12), (27, 5), (29, 6), (28, 10), (20, 23)], fill=light)
+        draw.line([(10, 25), (28, 3)], fill=dark, width=1)
+        draw.line([(19, 10), (31, 5)], fill=dark, width=2)
+        draw.line([(8, 26), (16, 18)], fill=GOLD, width=5)
     else:
-        # Saber: a curved edge that narrows to a hooked tip.
-        draw.polygon([(14, 27), (19, 19), (24, 13), (28, 9), (30, 6), (30, 9), (26, 14),
-                      (21, 20), (17, 27)], fill=bright)
-        draw.line([(16, 26), (24, 13), (30, 7)], fill=light, width=1)
-        draw.line([(15, 27), (23, 14), (29, 8)], fill=dark, width=1)
-        draw.line([(10, 25), (17, 18)], fill=GOLD, width=3)
+        # Saber: a slim curved edge that sweeps up to a fine point.
+        draw.line([(9, 27), (14, 22), (18, 17), (21, 13), (24, 9), (27, 6), (30, 3)],
+                  fill=bright, width=4)
+        draw.line([(10, 26), (15, 21), (19, 16), (22, 12), (25, 8), (28, 5)],
+                  fill=light, width=1)
+        draw.line([(29, 4), (31, 2)], fill=dark, width=1)
+        draw.line([(7, 26), (14, 19)], fill=GOLD, width=3)
 
     # Grip and pommel are shared by every sword.
-    draw.line([(9, 27), (12, 24)], fill=GRIP, width=3)
-    draw.rectangle([(6, 27), (8, 29)], fill=GOLD)
+    draw.line([(7, 28), (11, 24)], fill=GRIP, width=3)
+    draw.rectangle([(4, 27), (6, 30)], fill=GOLD)
     return image
 
 
@@ -95,27 +96,28 @@ def draw_bow(shape: int, tier: int) -> Image.Image:
     string = (238, 238, 232, 255)
 
     if shape == 0:
-        # Longbow: one tall arc, string down the left.
-        draw.arc([(4, 1), (30, 30)], start=300, end=60, fill=bright, width=3)
-        draw.arc([(7, 4), (27, 27)], start=310, end=50, fill=light, width=1)
-        draw.line([(12, 3), (12, 28)], fill=string, width=1)
-        draw.rectangle([(20, 14), (23, 18)], fill=GRIP)
-        draw.line([(20, 15), (23, 15)], fill=dark, width=1)
+        # Longbow: a tall C-curve with the string down the open side.
+        draw.line([(25, 2), (29, 7), (30, 13), (30, 19), (29, 25), (25, 30)], fill=bright, width=3)
+        draw.line([(26, 4), (29, 9), (29, 23), (26, 28)], fill=light, width=1)
+        draw.line([(25, 2), (25, 30)], fill=string, width=1)
+        draw.rectangle([(22, 14), (26, 18)], fill=GRIP)
+        draw.line([(22, 16), (26, 16)], fill=dark, width=1)
     elif shape == 1:
-        # Recurve: two mirrored limbs sweeping back past the grip.
-        draw.arc([(8, 1), (30, 16)], start=250, end=20, fill=bright, width=3)
-        draw.arc([(8, 16), (30, 31)], start=340, end=110, fill=bright, width=3)
-        draw.line([(24, 3), (17, 16), (24, 29)], fill=light, width=1)
-        draw.line([(11, 3), (15, 16), (11, 29)], fill=string, width=1)
-        draw.rectangle([(19, 14), (22, 18)], fill=GRIP)
-        draw.line([(18, 13), (18, 19)], fill=dark, width=1)
+        # Recurve: limbs that curl away from the archer at both tips.
+        draw.line([(7, 4), (13, 6), (19, 11), (22, 16)], fill=bright, width=3)
+        draw.line([(7, 28), (13, 26), (19, 21), (22, 16)], fill=bright, width=3)
+        draw.line([(22, 16), (19, 12), (14, 9)], fill=light, width=1)
+        draw.line([(22, 16), (19, 20), (14, 23)], fill=light, width=1)
+        draw.line([(7, 4), (7, 28)], fill=string, width=1)
+        draw.rectangle([(18, 13), (22, 19)], fill=GRIP)
+        draw.line([(18, 16), (22, 16)], fill=dark, width=1)
     else:
-        # Short bow: compact, thick limbs and a wide grip.
-        draw.arc([(9, 4), (28, 27)], start=290, end=70, fill=bright, width=4)
-        draw.arc([(12, 7), (26, 24)], start=300, end=60, fill=light, width=1)
-        draw.line([(15, 6), (15, 25)], fill=string, width=1)
-        draw.rectangle([(19, 12), (24, 20)], fill=GRIP)
-        draw.line([(19, 16), (24, 16)], fill=dark, width=1)
+        # Short bow: a compact, thick C with a wide leather grip.
+        draw.line([(17, 4), (24, 6), (28, 11), (28, 21), (24, 26), (17, 28)], fill=bright, width=4)
+        draw.line([(18, 6), (25, 8), (26, 12), (26, 20), (25, 24), (18, 26)], fill=light, width=1)
+        draw.line([(17, 4), (17, 28)], fill=string, width=1)
+        draw.rectangle([(15, 12), (20, 20)], fill=GRIP)
+        draw.line([(15, 16), (20, 16)], fill=dark, width=1)
     return image
 
 

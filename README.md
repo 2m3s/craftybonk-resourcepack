@@ -4,7 +4,7 @@ Server resource pack for the CraftyBonk Paper server: custom weapon models (thre
 
 - Target: Minecraft Java **26.2** (resource pack format 88)
 - Download: `CraftyBonk-ResourcePack.zip` in this repository (served by GitHub Pages)
-- SHA-1: `a19de63982e1ceda8b346cea6b2e0f7680d19082`
+- SHA-1: `bee1f545792983cd0fbd881013c013ef8c2ab544`
 
 ## Model ids
 
@@ -37,7 +37,7 @@ In `plugins/CraftyBonk/config.yml`:
 resourcepack:
   enabled: true
   url: 'https://2m3s.github.io/craftybonk-resourcepack/CraftyBonk-ResourcePack.zip'
-  sha1: 'a19de63982e1ceda8b346cea6b2e0f7680d19082'
+  sha1: 'bee1f545792983cd0fbd881013c013ef8c2ab544'
   force: true
 ```
 
