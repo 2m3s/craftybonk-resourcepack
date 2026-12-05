@@ -1,8 +1,15 @@
 """Builds the CraftyBonk resource pack.
 
-Generates the item textures (sword, bow, staff and the card icons), the item
-models, the vanilla item-model definitions that route custom_model_data to them,
-then zips everything into dist/CraftyBonk-ResourcePack.zip and prints the SHA-1.
+Generates the weapon textures (three named shapes per family, one per rarity),
+the card icons, the item models, the vanilla item-model definitions that route
+custom_model_data to them, then zips everything into
+dist/CraftyBonk-ResourcePack.zip and prints the SHA-1.
+
+Model ids must match Weapon.model(shape, rarity) in the plugin:
+
+    id = base + shape * TIERS + tier          (TIERS = 5)
+
+    sword base 1001, bow base 2001, staff base 3001.
 
 Run: python tools/build-resourcepack.py
 """
@@ -21,12 +28,12 @@ PACK = ROOT / "resourcepack"
 DIST = ROOT / "dist"
 SIZE = 32
 
-# Rarity bands; the model id is the gear model base plus the rarity tier.
 TIERS = 5
+SHAPES = 3
 GEAR = {
-    "sword": (1001, "netherite_sword", "blade"),
-    "bow": (2001, "bow", "bow"),
-    "staff": (3001, "blaze_rod", "staff"),
+    "sword": (1001, "netherite_sword"),
+    "bow": (2001, "bow"),
+    "staff": (3001, "blaze_rod"),
 }
 BLADE_COLOURS = [
     ((176, 184, 196), (222, 228, 236), (110, 118, 130)),   # common: steel
@@ -41,6 +48,9 @@ CARD_COLOURS = [
     (210, 60, 60), (230, 120, 30), (230, 190, 40), (200, 50, 40),
     (70, 170, 80), (40, 140, 60), (90, 200, 110), (220, 200, 90),
 ]
+GOLD = (236, 194, 88, 255)
+GRIP = (92, 58, 34, 255)
+SHAFT = (104, 70, 42, 255)
 
 
 def canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
@@ -48,49 +58,94 @@ def canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
     return image, ImageDraw.Draw(image)
 
 
-def shade(colour, factor: float):
-    return tuple(max(0, min(255, int(channel * factor))) for channel in colour) + (255,)
-
-
-def draw_sword(index: int) -> Image.Image:
-    light, bright, dark = BLADE_COLOURS[index]
+def draw_sword(shape: int, tier: int) -> Image.Image:
+    light, bright, dark = BLADE_COLOURS[tier]
     image, draw = canvas()
-    # Blade: a tapered diagonal from the handle to the tip.
-    draw.polygon([(18, 26), (28, 12), (30, 10), (29, 8), (27, 8), (13, 22), (16, 27)], fill=bright)
-    draw.polygon([(18, 26), (28, 12), (27, 13), (16, 25)], fill=light)
-    draw.line([(17, 26), (27, 9)], fill=dark, width=1)
-    # Crossguard.
-    draw.line([(11, 24), (19, 16)], fill=(226, 178, 70, 255), width=3)
-    # Grip and pommel.
-    draw.line([(9, 27), (12, 24)], fill=(92, 58, 34, 255), width=3)
-    draw.rectangle([(6, 27), (8, 29)], fill=(240, 200, 92, 255))
+
+    if shape == 0:
+        # Straight, tapered blade with a gold crossguard.
+        draw.polygon([(18, 26), (28, 12), (30, 10), (29, 8), (27, 8), (13, 22), (16, 27)], fill=bright)
+        draw.polygon([(18, 26), (28, 12), (27, 13), (16, 25)], fill=light)
+        draw.line([(17, 26), (27, 9)], fill=dark, width=1)
+        draw.line([(11, 24), (19, 16)], fill=GOLD, width=3)
+    elif shape == 1:
+        # Cleaver: a broad slab with a clipped tip and a heavy guard.
+        draw.polygon([(15, 24), (25, 9), (29, 7), (30, 12), (20, 27)], fill=bright)
+        draw.polygon([(16, 24), (26, 10), (28, 10), (19, 26)], fill=light)
+        draw.line([(15, 25), (30, 8)], fill=dark, width=1)
+        draw.line([(20, 20), (30, 12)], fill=dark, width=1)
+        draw.line([(10, 25), (18, 17)], fill=GOLD, width=4)
+    else:
+        # Saber: a curved edge that narrows to a hooked tip.
+        draw.polygon([(14, 27), (19, 19), (24, 13), (28, 9), (30, 6), (30, 9), (26, 14),
+                      (21, 20), (17, 27)], fill=bright)
+        draw.line([(16, 26), (24, 13), (30, 7)], fill=light, width=1)
+        draw.line([(15, 27), (23, 14), (29, 8)], fill=dark, width=1)
+        draw.line([(10, 25), (17, 18)], fill=GOLD, width=3)
+
+    # Grip and pommel are shared by every sword.
+    draw.line([(9, 27), (12, 24)], fill=GRIP, width=3)
+    draw.rectangle([(6, 27), (8, 29)], fill=GOLD)
     return image
 
 
-def draw_bow(index: int) -> Image.Image:
-    light, bright, dark = BLADE_COLOURS[index]
+def draw_bow(shape: int, tier: int) -> Image.Image:
+    light, bright, dark = BLADE_COLOURS[tier]
     image, draw = canvas()
-    # Curved limbs on the right, string on the left.
-    draw.arc([(4, 1), (30, 30)], start=300, end=60, fill=bright, width=3)
-    draw.arc([(7, 4), (27, 27)], start=310, end=50, fill=light, width=1)
-    draw.line([(12, 3), (12, 28)], fill=(238, 238, 232, 255), width=1)
-    # Grip.
-    draw.rectangle([(20, 14), (23, 18)], fill=(96, 62, 36, 255))
-    draw.line([(20, 15), (23, 15)], fill=dark, width=1)
+    string = (238, 238, 232, 255)
+
+    if shape == 0:
+        # Longbow: one tall arc, string down the left.
+        draw.arc([(4, 1), (30, 30)], start=300, end=60, fill=bright, width=3)
+        draw.arc([(7, 4), (27, 27)], start=310, end=50, fill=light, width=1)
+        draw.line([(12, 3), (12, 28)], fill=string, width=1)
+        draw.rectangle([(20, 14), (23, 18)], fill=GRIP)
+        draw.line([(20, 15), (23, 15)], fill=dark, width=1)
+    elif shape == 1:
+        # Recurve: two mirrored limbs sweeping back past the grip.
+        draw.arc([(8, 1), (30, 16)], start=250, end=20, fill=bright, width=3)
+        draw.arc([(8, 16), (30, 31)], start=340, end=110, fill=bright, width=3)
+        draw.line([(24, 3), (17, 16), (24, 29)], fill=light, width=1)
+        draw.line([(11, 3), (15, 16), (11, 29)], fill=string, width=1)
+        draw.rectangle([(19, 14), (22, 18)], fill=GRIP)
+        draw.line([(18, 13), (18, 19)], fill=dark, width=1)
+    else:
+        # Short bow: compact, thick limbs and a wide grip.
+        draw.arc([(9, 4), (28, 27)], start=290, end=70, fill=bright, width=4)
+        draw.arc([(12, 7), (26, 24)], start=300, end=60, fill=light, width=1)
+        draw.line([(15, 6), (15, 25)], fill=string, width=1)
+        draw.rectangle([(19, 12), (24, 20)], fill=GRIP)
+        draw.line([(19, 16), (24, 16)], fill=dark, width=1)
     return image
 
 
-def draw_staff(index: int) -> Image.Image:
-    light, bright, dark = BLADE_COLOURS[index]
+def draw_staff(shape: int, tier: int) -> Image.Image:
+    light, bright, dark = BLADE_COLOURS[tier]
     image, draw = canvas()
-    # Shaft.
-    draw.line([(8, 29), (21, 14)], fill=(104, 70, 42, 255), width=3)
+
+    # Shaft, shared by the three staff heads.
+    draw.line([(8, 29), (21, 14)], fill=SHAFT, width=3)
     draw.line([(9, 29), (21, 15)], fill=(140, 98, 60, 255), width=1)
-    # Crystal head.
-    draw.polygon([(23, 4), (28, 10), (23, 16), (18, 10)], fill=bright)
-    draw.polygon([(23, 5), (27, 10), (23, 14)], fill=light)
-    draw.polygon([(23, 6), (21, 10), (23, 14)], fill=dark)
-    draw.line([(23, 10), (23, 17)], fill=bright, width=1)
+
+    if shape == 0:
+        # Crystal: a faceted diamond.
+        draw.polygon([(23, 4), (28, 10), (23, 16), (18, 10)], fill=bright)
+        draw.polygon([(23, 5), (27, 10), (23, 14)], fill=light)
+        draw.polygon([(23, 6), (21, 10), (23, 14)], fill=dark)
+        draw.line([(23, 10), (23, 17)], fill=bright, width=1)
+    elif shape == 1:
+        # Flame: a round ember with three tongues.
+        draw.ellipse([(18, 4), (29, 15)], fill=bright)
+        draw.ellipse([(20, 6), (27, 13)], fill=light)
+        for x, top in ((18, 2), (23, 0), (27, 2)):
+            draw.polygon([(x, 8), (x + 2, top), (x + 4, 8)], fill=bright)
+        draw.line([(23, 15), (23, 18)], fill=bright, width=2)
+    else:
+        # Void: a dark orb inside a bright ring.
+        draw.ellipse([(16, 3), (30, 17)], outline=bright, width=2)
+        draw.ellipse([(19, 6), (27, 14)], fill=dark)
+        draw.ellipse([(21, 8), (24, 11)], fill=light)
+        draw.line([(23, 16), (23, 18)], fill=bright, width=2)
     return image
 
 
@@ -131,8 +186,8 @@ def draw_emblem(draw: ImageDraw.ImageDraw, kind: int, colour) -> None:
     elif kind == 10:   # lightning
         draw.polygon([(18, 6), (10, 17), (15, 17), (13, 26), (23, 13), (17, 13)], fill=ink)
     elif kind == 11:   # burst
+        import math
         for angle in range(0, 360, 45):
-            import math
             x = 16 + math.cos(math.radians(angle)) * 9
             y = 16 + math.sin(math.radians(angle)) * 9
             draw.line([(16, 16), (x, y)], fill=ink, width=2)
@@ -191,16 +246,17 @@ def build() -> Path:
         }
     })
 
-    # Weapons: five rarity models each.
-    for family, (base, item, _) in GEAR.items():
-        for tier in range(TIERS):
-            texture = f"{family}_{tier + 1}"
-            image = {"sword": draw_sword, "bow": draw_bow, "staff": draw_staff}[family](tier)
-            write_png(textures / f"{texture}.png", image)
-            write_json(models / f"{texture}.json", {
-                "parent": "minecraft:item/handheld",
-                "textures": {"layer0": f"craftybonk:item/{texture}"},
-            })
+    painters = {"sword": draw_sword, "bow": draw_bow, "staff": draw_staff}
+    # Weapons: three named shapes per family, five rarity models each.
+    for family, painter in painters.items():
+        for shape in range(SHAPES):
+            for tier in range(TIERS):
+                texture = f"{family}_{shape + 1}_{tier + 1}"
+                write_png(textures / f"{texture}.png", painter(shape, tier))
+                write_json(models / f"{texture}.json", {
+                    "parent": "minecraft:item/handheld",
+                    "textures": {"layer0": f"craftybonk:item/{texture}"},
+                })
 
     # Cards: one icon per enum ordinal.
     for index in range(16):
@@ -211,14 +267,15 @@ def build() -> Path:
         })
 
     # Vanilla item definitions route custom_model_data to the models above.
-    copies = {"sword": TIERS, "bow": TIERS, "staff": TIERS}
-    for family, count in copies.items():
-        base, item, _ = GEAR[family]
-        entries = [
-            {"threshold": base + tier, "model": {"type": "minecraft:model",
-                                                 "model": f"craftybonk:item/{family}_{tier + 1}"}}
-            for tier in range(count)
-        ]
+    for family, (base, item) in GEAR.items():
+        entries = []
+        for shape in range(SHAPES):
+            for tier in range(TIERS):
+                entries.append({
+                    "threshold": base + shape * TIERS + tier,
+                    "model": {"type": "minecraft:model",
+                              "model": f"craftybonk:item/{family}_{shape + 1}_{tier + 1}"},
+                })
         write_json(definitions / f"{item}.json", {
             "model": {
                 "type": "minecraft:range_dispatch",
@@ -245,7 +302,7 @@ def build() -> Path:
     })
 
     # Pack icon: the legendary staff.
-    icon = draw_staff(4).resize((64, 64), Image.NEAREST)
+    icon = draw_staff(0, 4).resize((64, 64), Image.NEAREST)
     write_png(PACK / "pack.png", icon)
 
     DIST.mkdir(parents=True, exist_ok=True)
